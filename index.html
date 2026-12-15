@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ruang Kenangan — Kita Berdua</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="brand">Jejak Kita</div>
+    <div class="nav-links">
+      <a href="#hero">Beranda</a>
+      <a href="#galeri">Galeri</a>
+      <a href="#surat">Surat</a>
+      <a href="#impian">Rencana</a>
+    </div>
+  </nav>
+
+  <header id="hero" class="hero-section">
+    <div class="hero-card-3d">
+      <span class="badge">Sejak Hari Pertama</span>
+      <h1 id="coupleNames" contenteditable="true" title="Klik untuk ubah nama">AKMAL &amp; SEVI</h1>
+      <p class="subtitle">Setiap detik bersamamu adalah ruang favorit yang ingin selalu kusimpan.</p>
+
+      <div class="date-picker-wrap">
+        <label for="startDate">Tanggal Jadian:</label>
+        <input type="date" id="startDate" value="2024-02-14">
+      </div>
+
+      <div class="timer-grid">
+        <div class="timer-box"><span id="days">0</span><small>Hari</small></div>
+        <div class="timer-box"><span id="hours">0</span><small>Jam</small></div>
+        <div class="timer-box"><span id="minutes">0</span><small>Menit</small></div>
+        <div class="timer-box"><span id="seconds">0</span><small>Detik</small></div>
+      </div>
+    </div>
+  </header>
+
+  <section id="galeri" class="container">
+    <div class="section-header">
+      <div>
+        <h2>Galeri Momen</h2>
+        <p>Foto diupload ke Google Drive lewat Apps Script dan datanya tersimpan di tabel moments Supabase.</p>
+      </div>
+      <button type="button" class="btn-primary" onclick="openModal()">+ Abadikan Momen</button>
+    </div>
+
+    <div id="momentsGrid" class="moments-grid"></div>
+  </section>
+
+  <section id="surat" class="container">
+    <div class="section-header">
+      <div>
+        <h2>Kapsul Surat</h2>
+        <p>Klik kartu di bawah untuk membalik dan membaca pesan.</p>
+      </div>
+    </div>
+
+    <div class="flip-scene" onclick="this.classList.toggle('is-flipped')">
+      <div class="flip-card">
+        <div class="flip-face flip-front">
+          <div class="stamp">💌</div>
+          <h3>Untuk Kamu, yang Selalu Ada</h3>
+          <p>Klik kartu ini untuk membuka isi hati</p>
+        </div>
+        <div class="flip-face flip-back">
+          <h4 id="letterTitle" contenteditable="true" onclick="event.stopPropagation()">Terima Kasih Sudah Bertahan</h4>
+          <p id="letterBody" contenteditable="true" onclick="event.stopPropagation()">
+            Di antara ribuan hal yang berubah setiap hari, pulang ke ceritamu tetap menjadi bagian paling tenang.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="impian" class="container">
+    <div class="section-header">
+      <div>
+        <h2>Rencana &amp; Impian Bersama</h2>
+        <p>Tambahkan daftar hal yang ingin kita wujudkan berdua.</p>
+      </div>
+    </div>
+
+    <div class="bucket-box">
+      <form id="bucketForm" class="bucket-form">
+        <input type="text" id="bucketInput" placeholder="Tulis rencana baru... (misal: Liburan ke Malang)" required>
+        <button type="submit" class="btn-primary">+ Tambah</button>
+      </form>
+      <ul id="bucketList" class="bucket-list"></ul>
+    </div>
+  </section>
+
+  <div id="momentModal" class="modal-backdrop">
+    <div class="modal-card">
+      <h3>Tambah Momen Baru</h3>
+      <form id="momentForm">
+        <label for="uploaderName">Nama Pengupload</label>
+        <input type="text" id="uploaderName" placeholder="Opsional (default: Tamu)">
+
+        <label for="mTitle">Judul Momen</label>
+        <input type="text" id="mTitle" placeholder="Misal: Kencan Kopi Sore" required>
+
+        <label for="mDate">Tanggal</label>
+        <input type="date" id="mDate" required>
+
+        <label for="mPhoto">Pilih Foto</label>
+        <input type="file" id="mPhoto" accept="image/*" required>
+
+        <label for="mDesc">Cerita Singkat</label>
+        <textarea id="mDesc" rows="3" placeholder="Cerita singkat momen ini..." required></textarea>
+
+        <div class="modal-actions">
+          <button type="button" class="btn-secondary" onclick="closeModal()">Batal</button>
+          <button type="submit" id="saveMomentBtn" class="btn-primary">Simpan Momen</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="lightboxModal" class="modal-backdrop" onclick="closeLightbox()">
+    <div class="modal-card" onclick="event.stopPropagation()">
+      <img id="lbImg" src="" alt="" style="width:100%; max-height:60vh; object-fit:contain; border-radius:10px; margin-bottom:12px;">
+      <span id="lbDate" class="m-date"></span>
+      <h3 id="lbTitle" style="margin:6px 0;"></h3>
+      <p id="lbUploader" style="font-size:0.9rem; opacity:0.8; margin-bottom:8px;"></p>
+      <p id="lbDesc" style="margin-bottom:16px;"></p>
+      <div class="modal-actions">
+        <button type="button" class="btn-primary" onclick="downloadCurrentPhoto()">Simpan Foto</button>
+        <button type="button" class="btn-secondary" onclick="closeLightbox()">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <p>Ruang Kenangan Kita</p>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    // Konfigurasi Supabase (database teks: moments & bucket_list)
+    const SUPABASE_URL = 'https://djszirmxzhlayxbkpzjv.supabase.co';
+    const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRqc3ppcm14emhsYXl4Ymtwemp2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcxNzM3OTcsImV4cCI6MjExMjc0OTc5N30.r5Se3YsmzPNvdT4mtp369XQfTcUGv9e3Od5AghO9no8';
+    const BUCKET_NAME = 'moments-photos';
+
+    // Konfigurasi Google Apps Script Web App (penyimpanan foto ke Google Drive)
+    const GAS_UPLOAD_URL = 'https://script.google.com/macros/s/AKfycbyBLw60-thVetp4BmKvWDxIaZLraBYC-zHxGwzm2vRuABCKxuJWlfF3oX1M0DPhFjyN/exec';
+
+    const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    let currentMoments = [];
+    let activePhotoData = null;
+
+    function escapeHTML(str) {
+      const div = document.createElement('div');
+      div.textContent = str ?? '';
+      return div.innerHTML;
+    }
+
+    function resolvePhotoUrl(imgUrl) {
+      if (!imgUrl) return '';
+      if (imgUrl.startsWith('http://') || imgUrl.startsWith('https://')) {
+        return imgUrl;
+      }
+      const cleanPath = imgUrl.replace(/^\/+/, '');
+      const { data } = supabaseClient.storage.from(BUCKET_NAME).getPublicUrl(cleanPath);
+      return data?.publicUrl || '';
+    }
+
+    function fileToBase64(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const result = String(reader.result || '');
+          const base64 = result.includes(',') ? result.split(',')[1] : result;
+          resolve(base64);
+        };
+        reader.onerror = () => reject(new Error('Gagal membaca file foto'));
+        reader.readAsDataURL(file);
+      });
+    }
+
+    // Timer
+    const startDateInput = document.getElementById('startDate');
+    if (localStorage.getItem('startDate3d')) {
+      startDateInput.value = localStorage.getItem('startDate3d');
+    }
+    startDateInput.addEventListener('change', () => {
+      localStorage.setItem('startDate3d', startDateInput.value);
+      updateTimer();
+    });
+
+    function updateTimer() {
+      const start = new Date(startDateInput.value + 'T00:00:00');
+      const diff = Math.max(0, new Date() - start);
+      document.getElementById('days').textContent = Math.floor(diff / (1000 * 60 * 60 * 24));
+      document.getElementById('hours').textContent = Math.floor((diff / (1000 * 60 * 60)) % 24);
+      document.getElementById('minutes').textContent = Math.floor((diff / (1000 * 60)) % 60);
+      document.getElementById('seconds').textContent = Math.floor((diff / 1000) % 60);
+    }
+    setInterval(updateTimer, 1000);
+    updateTimer();
+
+    // Teks editable
+    ['coupleNames', 'letterTitle', 'letterBody'].forEach(id => {
+      const el = document.getElementById(id);
+      if (localStorage.getItem(id)) el.innerHTML = localStorage.getItem(id);
+      el.addEventListener('input', () => localStorage.setItem(id, el.innerHTML));
+    });
+
+    // Lightbox & download
+    const lightboxModal = document.getElementById('lightboxModal');
+    function openLightbox(id) {
+      const m = currentMoments.find(item => String(item.id) === String(id));
+      if (!m) return;
+      activePhotoData = m;
+      document.getElementById('lbImg').src = m.img_url;
+      document.getElementById('lbImg').alt = m.title;
+      document.getElementById('lbDate').textContent = m.date;
+      document.getElementById('lbTitle').textContent = m.title;
+      document.getElementById('lbUploader').textContent = m.uploaded_by ? `Diupload oleh: ${m.uploaded_by}` : 'Diupload oleh: Tamu';
+      document.getElementById('lbDesc').textContent = m.description;
+      lightboxModal.classList.add('active');
+    }
+
+    function closeLightbox() {
+      lightboxModal.classList.remove('active');
+    }
+
+    async function downloadCurrentPhoto() {
+      if (!activePhotoData?.img_url) return;
+      try {
+        const res = await fetch(activePhotoData.img_url);
+        const blob = await res.blob();
+        const url = URL.createObjectURL(blob);
+        const safeName = (activePhotoData.title || 'momen').toLowerCase().replace(/[^a-z0-9-_]+/g, '-');
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `${safeName}-${activePhotoData.date || 'foto'}.jpg`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      } catch {
+        window.open(activePhotoData.img_url, '_blank');
+      }
+    }
+
+    // Load moments
+    async function loadMoments() {
+      const grid = document.getElementById('momentsGrid');
+      grid.innerHTML = '<p>Memuat kenangan...</p>';
+
+      const { data, error } = await supabaseClient
+        .from('moments')
+        .select('*')
+        .order('date', { ascending: false })
+        .order('id', { ascending: false });
+
+      if (error) {
+        console.error('Load error:', error);
+        grid.innerHTML = `<p>Gagal memuat data: ${escapeHTML(error.message)}</p>`;
+        return;
+      }
+
+      currentMoments = (data || []).map(item => ({
+        ...item,
+        img_url: resolvePhotoUrl(item.img_url)
+      }));
+
+      if (currentMoments.length === 0) {
+        grid.innerHTML = '<p>Belum ada momen tersimpan. Klik "+ Abadikan Momen".</p>';
+        return;
+      }
+
+      grid.innerHTML = '';
+      currentMoments.forEach((m) => {
+        const uploaderLabel = m.uploaded_by ? `Oleh: ${escapeHTML(m.uploaded_by)}` : 'Oleh: Tamu';
+        const card = document.createElement('div');
+        card.className = 'polaroid-3d';
+        card.innerHTML = `
+          <div class="polaroid-inner">
+            <div class="polaroid-img" style="cursor:pointer;" onclick="openLightbox('${escapeHTML(String(m.id))}')">
+              <img
+                src="${escapeHTML(m.img_url)}"
+                alt="${escapeHTML(m.title)}"
+                loading="lazy"
+                onerror="this.style.display='none'; this.parentElement.innerHTML='<div style=\\'padding:24px;text-align:center;opacity:0.7;\\'>Foto gagal dimuat</div>';"
+              >
+            </div>
+            <div class="polaroid-content">
+              <span class="m-date">${escapeHTML(m.date)} • ${uploaderLabel}</span>
+              <h3>${escapeHTML(m.title)}</h3>
+              <p>${escapeHTML(m.description)}</p>
+              <button type="button" class="btn-secondary" style="margin-top:8px;" onclick="openLightbox('${escapeHTML(String(m.id))}')">Lihat / Simpan Foto</button>
+            </div>
+            <button type="button" class="delete-btn" onclick="deleteMoment('${escapeHTML(String(m.id))}')" title="Hapus">×</button>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    function extractStoragePath(publicUrl) {
+      const marker = `/object/public/${BUCKET_NAME}/`;
+      const idx = publicUrl.indexOf(marker);
+      if (idx === -1) return null;
+      return decodeURIComponent(publicUrl.slice(idx + marker.length));
+    }
+
+    async function deleteMoment(id) {
+      if (!confirm('Hapus momen ini dari galeri?')) return;
+      const target = currentMoments.find(item => String(item.id) === String(id));
+      try {
+        if (target?.img_url) {
+          const path = extractStoragePath(target.img_url);
+          if (path) {
+            await supabaseClient.storage.from(BUCKET_NAME).remove([path]);
+          }
+        }
+        const { error } = await supabaseClient.from('moments').delete().eq('id', id);
+        if (error) throw error;
+        await loadMoments();
+      } catch (err) {
+        console.error('Delete error:', err);
+        alert('Gagal menghapus: ' + (err.message || err));
+      }
+    }
+
+    // Modal & create moment (Upload foto ke Google Drive via FormData -> simpan URL ke Supabase)
+    const modal = document.getElementById('momentModal');
+    function openModal() { modal.classList.add('active'); }
+    function closeModal() { modal.classList.remove('active'); }
+
+    document.getElementById('momentForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const btn = document.getElementById('saveMomentBtn');
+      const uploadedBy = document.getElementById('uploaderName').value.trim() || 'Tamu';
+      const title = document.getElementById('mTitle').value.trim();
+      const date = document.getElementById('mDate').value;
+      const desc = document.getElementById('mDesc').value.trim();
+      const file = document.getElementById('mPhoto').files?.[0];
+
+      if (!file) {
+        alert('Pilih foto terlebih dahulu.');
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = 'Mengupload foto...';
+
+      try {
+        const base64 = await fileToBase64(file);
+        const fd = new FormData();
+        fd.append('filename', file.name);
+        fd.append('mimeType', file.type || 'image/jpeg');
+        fd.append('base64', base64);
+
+        const gasRes = await fetch(GAS_UPLOAD_URL, {
+          method: 'POST',
+          body: fd
+        });
+
+        const text = (await gasRes.text()).trim();
+        if (text.startsWith('ERROR=')) {
+          throw new Error(text.slice(6));
+        }
+
+        const photoUrl = text.startsWith('URL=') ? text.slice(4).trim() : text;
+        if (!photoUrl.startsWith('http')) {
+          throw new Error('Respon Apps Script tidak mengembalikan URL: ' + text.slice(0, 120));
+        }
+
+        const { error: insertError } = await supabaseClient
+          .from('moments')
+          .insert([{
+            uploaded_by: uploadedBy,
+            title,
+            date,
+            description: desc,
+            img_url: photoUrl
+          }]);
+
+        if (insertError) throw new Error('Database: ' + insertError.message);
+
+        e.target.reset();
+        closeModal();
+        await loadMoments();
+      } catch (err) {
+        console.error('Submit error:', err);
+        alert('Gagal menyimpan momen: ' + (err.message || err));
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Simpan Momen';
+      }
+    });
+
+    // Bucket list (Rencana & Impian di Supabase)
+    let buckets = [];
+
+    async function loadBuckets() {
+      const list = document.getElementById('bucketList');
+      list.innerHTML = '<li>Memuat rencana...</li>';
+
+      const { data, error } = await supabaseClient
+        .from('bucket_list')
+        .select('*')
+        .order('id', { ascending: true });
+
+      if (error) {
+        console.error('Load bucket error:', error);
+        list.innerHTML = `<li>Gagal memuat rencana: ${escapeHTML(error.message)}</li>`;
+        return;
+      }
+
+      buckets = data || [];
+      renderBuckets();
+    }
+
+    function renderBuckets() {
+      const list = document.getElementById('bucketList');
+      list.innerHTML = '';
+
+      if (buckets.length === 0) {
+        list.innerHTML = '<li style="opacity:0.7;">Belum ada rencana. Tulis di kolom atas lalu klik + Tambah.</li>';
+        return;
+      }
+
+      buckets.forEach((b) => {
+        const li = document.createElement('li');
+        li.className = b.done ? 'done' : '';
+        li.innerHTML = `
+          <label>
+            <input type="checkbox" ${b.done ? 'checked' : ''} onchange="toggleBucket(${b.id}, ${!b.done})">
+            <span>${escapeHTML(b.text)}</span>
+          </label>
+          <button type="button" onclick="removeBucket(${b.id})">Hapus</button>
+        `;
+        list.appendChild(li);
+      });
+    }
+
+    async function toggleBucket(id, nextDone) {
+      const { error } = await supabaseClient
+        .from('bucket_list')
+        .update({ done: nextDone })
+        .eq('id', id);
+
+      if (error) {
+        alert('Gagal mengubah status: ' + error.message);
+        return;
+      }
+      await loadBuckets();
+    }
+
+    async function removeBucket(id) {
+      const { error } = await supabaseClient
+        .from('bucket_list')
+        .delete()
+        .eq('id', id);
+
+      if (error) {
+        alert('Gagal menghapus rencana: ' + error.message);
+        return;
+      }
+      await loadBuckets();
+    }
+
+    document.getElementById('bucketForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const input = document.getElementById('bucketInput');
+      const text = input.value.trim();
+      if (!text) return;
+
+      const { error } = await supabaseClient
+        .from('bucket_list')
+        .insert([{ text, done: false }]);
+
+      if (error) {
+        alert('Gagal menambah rencana: ' + error.message);
+        return;
+      }
+
+      input.value = '';
+      await loadBuckets();
+    });
+
+    loadMoments();
+    loadBuckets();
+  </script>
+</body>
+</html>
